@@ -2,6 +2,12 @@
 
 User-facing changes in each OpenKnowledge16 release, newest first.
 
+## 0.84.7 (2026-12-06)
+
+### Fixes
+
+- Excalidraw boards no longer break or lose shapes and images when two edits are saved at the same time, such as adding an image while the board is open in another window.
+
 ## 0.84.6 (2026-11-25)
 
 ### Fixes
