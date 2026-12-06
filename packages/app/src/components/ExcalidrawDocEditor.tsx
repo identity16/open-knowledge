@@ -4,11 +4,11 @@ import '@excalidraw/excalidraw/index.css';
 import type { HocuspocusProvider } from '@hocuspocus/provider';
 import { useLingui } from '@lingui/react/macro';
 import { type ComponentProps, useEffect, useRef, useState } from 'react';
-import { replaceYText } from './MermaidDocEditor';
 
 import '@/lib/excalidraw-env';
 import { excalidrawLangCode } from '@/lib/excalidraw-lang.ts';
 import { type ExcalidrawScene, restoreScene, serializeScene } from '@/lib/excalidraw-scene.ts';
+import { patchYTextByLines } from '@/lib/ytext-line-patch.ts';
 
 type ExcalidrawProps = ComponentProps<typeof Excalidraw>;
 type ExcalidrawImperativeAPI = NonNullable<
@@ -77,7 +77,7 @@ export function ExcalidrawDocEditor({ provider }: { provider: HocuspocusProvider
     const str = serializeScene(excalidraw, elements, appState, files);
     if (str === lastSavedRef.current) return;
     lastSavedRef.current = str;
-    replaceYText(ytext, str);
+    patchYTextByLines(ytext, str);
   };
 
   return (
