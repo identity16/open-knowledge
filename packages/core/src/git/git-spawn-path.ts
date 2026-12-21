@@ -43,7 +43,23 @@ function appendDirs(
       additions.push(dir);
     }
   }
-  return [...existing, ...additions].join(delim);
+  return placeNativeHomebrewFirst([...existing, ...additions], options).join(delim);
+}
+
+const NATIVE_HOMEBREW_BIN = '/opt/homebrew/bin';
+const ROSETTA_HOMEBREW_BIN = '/usr/local/bin';
+
+function placeNativeHomebrewFirst(
+  entries: readonly string[],
+  options: GitSpawnPathOptions,
+): readonly string[] {
+  if (options.platform !== 'darwin' || !options.isDir(NATIVE_HOMEBREW_BIN)) return entries;
+  const rosettaIndex = entries.indexOf(ROSETTA_HOMEBREW_BIN);
+  const nativeIndex = entries.indexOf(NATIVE_HOMEBREW_BIN);
+  if (rosettaIndex === -1 || (nativeIndex !== -1 && nativeIndex < rosettaIndex)) return entries;
+  const rest = entries.filter((entry) => entry !== NATIVE_HOMEBREW_BIN);
+  rest.splice(rest.indexOf(ROSETTA_HOMEBREW_BIN), 0, NATIVE_HOMEBREW_BIN);
+  return rest;
 }
 
 export function augmentGitSpawnPath(
