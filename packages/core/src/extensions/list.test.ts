@@ -12,6 +12,7 @@ import {
   TASK_BARE_INPUT_RE,
   TASK_MARKER_INPUT_RE,
 } from './list.ts';
+import { sharedExtensions } from './shared.ts';
 
 const extensions = [Document, Paragraph, Text, ListNode, ListItemNode];
 const schema = getSchema(extensions);
@@ -362,5 +363,42 @@ describe('bare task list input rule', () => {
   test('is anchored to the start of the textblock', () => {
     expect(TASK_BARE_INPUT_RE.test('a[] ')).toBe(false);
     expect(TASK_BARE_INPUT_RE.test('see [x] ')).toBe(false);
+  });
+});
+
+describe('empty first item of a nested list', () => {
+  const mdManager = new MarkdownManager({ extensions: sharedExtensions });
+  const paragraph = (text?: string) => ({
+    type: 'paragraph',
+    content: text ? [{ type: 'text', text }] : [],
+  });
+  const item = (...content: unknown[]) => ({ type: 'listItem', content });
+  const list = (attrs: Record<string, unknown>, ...content: unknown[]) => ({
+    type: 'list',
+    attrs,
+    content,
+  });
+  const shape = (node: { type: string; content?: unknown[]; text?: string }): unknown =>
+    node.text ?? [node.type, ...(node.content ?? []).map((child) => shape(child as never))];
+
+  test.each([
+    ['dash bullet', { bulletMarker: '-' }],
+    ['asterisk bullet', { bulletMarker: '*' }],
+    ['ordered', { ordered: true, start: 1 }],
+  ])('stays a list item under its parent paragraph (%s)', (_label, attrs) => {
+    const doc = {
+      type: 'doc',
+      content: [list({}, item(paragraph('parent'), list(attrs, item(paragraph()))))],
+    };
+    const reparsed = mdManager.parse(mdManager.serialize(doc));
+    expect(shape(reparsed as never)).toEqual(shape(doc));
+  });
+
+  test('keeps a non-empty first item tight against its parent paragraph', () => {
+    const doc = {
+      type: 'doc',
+      content: [list({}, item(paragraph('parent'), list({}, item(paragraph('child')))))],
+    };
+    expect(mdManager.serialize(doc)).toBe('- parent\n  - child\n');
   });
 });
