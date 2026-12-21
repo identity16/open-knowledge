@@ -56,6 +56,29 @@ describe('augmentGitSpawnPath', () => {
     expect(augmentGitSpawnPath('', darwinOpts(['/usr/local/bin']))).toBe('/usr/local/bin');
   });
 
+  test('puts Apple Silicon Homebrew ahead of the Intel Homebrew prefix', () => {
+    const opts = darwinOpts(['/opt/homebrew/bin', '/usr/local/bin']);
+    expect(augmentGitSpawnPath('/usr/local/bin:/usr/bin', opts)).toBe(
+      '/opt/homebrew/bin:/usr/local/bin:/usr/bin',
+    );
+    expect(augmentGitSpawnPath('/usr/bin:/usr/local/bin:/bin:/opt/homebrew/bin', opts)).toBe(
+      '/usr/bin:/opt/homebrew/bin:/usr/local/bin:/bin',
+    );
+  });
+
+  test('leaves the Intel Homebrew prefix alone when Apple Silicon Homebrew is absent', () => {
+    const out = augmentGitSpawnPath('/usr/local/bin:/usr/bin', darwinOpts(['/usr/local/bin']));
+    expect(out).toBe('/usr/local/bin:/usr/bin');
+  });
+
+  test('keeps PATH order on linux', () => {
+    const out = augmentGitSpawnPath('/usr/local/bin:/usr/bin', {
+      ...darwinOpts(['/opt/homebrew/bin', '/usr/local/bin']),
+      platform: 'linux' as const,
+    });
+    expect(out).toBe('/usr/local/bin:/usr/bin');
+  });
+
   test('darwin dir list covers both Homebrew prefixes and shim dirs', () => {
     const dirs = wellKnownToolDirs('darwin', HOME);
     expect(dirs).toContain('/opt/homebrew/bin');
