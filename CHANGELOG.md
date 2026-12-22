@@ -2,6 +2,13 @@
 
 User-facing changes in each OpenKnowledge16 release, newest first.
 
+## 0.84.8 (2026-12-21)
+
+### Fixes
+
+- An empty sub-item under a list item stays a list item after saving, instead of turning its parent line into a heading.
+- On Apple Silicon Macs that still have an Intel Homebrew install, OpenKnowledge runs the Apple Silicon git instead of the Intel one, so macOS no longer warns that OpenKnowledge needs Rosetta.
+
 ## 0.84.7 (2026-12-06)
 
 ### Fixes
