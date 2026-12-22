@@ -79,7 +79,8 @@ jobs:
       - name: Install dependencies
         if: steps.restore.outputs.reused != 'true'
         run: |
-          pnpm install --frozen-lockfile
+          mkdir -p "$RUNNER_TEMP/pnpm-store"
+          pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/pnpm-store"
           node scripts/create-turbo-cache-key.mjs
       - name: Test release recovery contracts
         if: steps.restore.outputs.reused != 'true'
@@ -147,7 +148,8 @@ jobs:
         if: '!inputs.build_only && steps.prepare.outputs.reused != ''true'' && steps.restore.outputs.reused == ''true'''
         run: |
           npm install --global pnpm@12.8.1
-          pnpm install --frozen-lockfile --filter . --filter @inkeep/open-knowledge-desktop
+          mkdir -p "$RUNNER_TEMP/pnpm-store"
+          pnpm install --frozen-lockfile --filter . --filter @inkeep/open-knowledge-desktop --store-dir "$RUNNER_TEMP/pnpm-store"
       - name: Staple, package, verify and stage installers
         id: package
         if: '!inputs.build_only && steps.prepare.outputs.reused != ''true'''
