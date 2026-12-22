@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: |
           mkdir -p "$npm_config_store_dir"
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile --store-dir "$npm_config_store_dir"
           node scripts/create-turbo-cache-key.mjs
       - name: Build core for packages that run its dist
         run: pnpm --dir packages/core run build
