@@ -13,7 +13,6 @@ env:
   ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
   PUPPETEER_SKIP_DOWNLOAD: '1'
   TURBO_TELEMETRY_DISABLED: '1'
-  npm_config_store_dir: '/Volumes/OKBuilds/pnpm-store'
 jobs:
   changed:
     runs-on: [self-hosted, ok-macmini-verify]
@@ -35,8 +34,8 @@ jobs:
         run: npm install --global pnpm@12.8.1
       - name: Install dependencies
         run: |
-          mkdir -p "$npm_config_store_dir"
-          pnpm install --frozen-lockfile --store-dir "$npm_config_store_dir"
+          mkdir -p "$RUNNER_TEMP/pnpm-store"
+          pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/pnpm-store"
           node scripts/create-turbo-cache-key.mjs
       - name: Build core for packages that run its dist
         run: pnpm --dir packages/core run build
